@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f7a4d">
+  <title>पैसा आया? · Paisa Aaya</title>
+  <link rel="icon" href="src/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body class="worker">
+  <main class="phone" id="app">
+    <header class="top">
+      <div class="brand">
+        <img src="src/icon.svg" alt="" width="36" height="36">
+        <div>
+          <h1>पैसा आया?</h1>
+          <p class="sub">Paisa Aaya · मज़दूरी की जानकारी और शिकायत</p>
+        </div>
+      </div>
+      <button class="chip-btn" id="captions" aria-pressed="true" title="English captions">EN</button>
+    </header>
+
+    <ol class="steps" id="steps" aria-label="Progress">
+      <li data-step="1"><span></span>समस्या</li>
+      <li data-step="2"><span></span>पहचान</li>
+      <li data-step="3"><span></span>पुष्टि</li>
+      <li data-step="4"><span></span>स्थिति</li>
+      <li data-step="5"><span></span>शिकायत</li>
+    </ol>
+
+    <section class="bubble" aria-live="polite">
+      <p class="line-hi" id="lineHi">मज़दूरी का पैसा आया या नहीं, बोलकर पूछिए।</p>
+      <p class="line-en" id="lineEn">Ask by voice whether your wages have been paid.</p>
+      <button class="replay" id="replay" hidden>🔁 दोबारा सुनिए</button>
+    </section>
+
+    <section id="card" class="card-slot"></section>
+
+    <p class="heard" id="heard" hidden></p>
+
+    <div class="mic-area">
+      <button class="mic" id="mic" aria-label="बोलने के लिए दबाइए">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg>
+      </button>
+      <p class="mic-label" id="micLabel">शुरू करने के लिए दबाइए</p>
+    </div>
+
+    <p class="warn" id="warn" hidden></p>
+
+    <details class="typing" id="typing">
+      <summary>⌨️ बिना माइक के आज़माएँ · Try without a mic</summary>
+      <form id="typeForm" autocomplete="off">
+        <input id="typeInput" placeholder="जैसे: मेरा पैसा नहीं आया" aria-label="Type what the worker would say">
+        <button type="submit">भेजें</button>
+      </form>
+      <p class="hint">Sample phrases go through the same understanding as speech:</p>
+      <div class="chips" id="chips"></div>
+    </details>
+
+    <footer class="foot">
+      <button class="link-btn" id="restart">↺ नई बातचीत</button>
+      <span class="mode" id="mode"></span>
+      <a href="office.html" target="_blank" rel="noopener">ब्लॉक कार्यालय →</a>
+    </footer>
+  </main>
+
+  <div id="print" class="print-only"></div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
