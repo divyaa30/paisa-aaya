@@ -15,25 +15,29 @@
         <img src="src/icon.svg" alt="" width="36" height="36">
         <div>
           <h1>पैसा आया?</h1>
-          <p class="sub">Paisa Aaya · मज़दूरी की जानकारी और शिकायत</p>
+          <p class="sub">Paisa Aaya · <span data-ui="sub">मज़दूरी की जानकारी और शिकायत</span></p>
         </div>
       </div>
       <button class="chip-btn" id="captions" aria-pressed="true" title="English captions">EN</button>
     </header>
 
+    <div class="langs" id="langs" role="radiogroup" aria-label="भाषा · Language"></div>
+
     <ol class="steps" id="steps" aria-label="Progress">
-      <li data-step="1"><span></span>समस्या</li>
-      <li data-step="2"><span></span>पहचान</li>
-      <li data-step="3"><span></span>पुष्टि</li>
-      <li data-step="4"><span></span>स्थिति</li>
-      <li data-step="5"><span></span>शिकायत</li>
+      <li data-step="1"><span></span><i>समस्या</i></li>
+      <li data-step="2"><span></span><i>पहचान</i></li>
+      <li data-step="3"><span></span><i>पुष्टि</i></li>
+      <li data-step="4"><span></span><i>स्थिति</i></li>
+      <li data-step="5"><span></span><i>शिकायत</i></li>
     </ol>
 
     <section class="bubble" aria-live="polite">
       <p class="line-hi" id="lineHi">मज़दूरी का पैसा आया या नहीं, बोलकर पूछिए।</p>
       <p class="line-en" id="lineEn">Ask by voice whether your wages have been paid.</p>
-      <button class="replay" id="replay" hidden>🔁 दोबारा सुनिए</button>
+      <button class="replay" id="replay" data-ui="replay" hidden>🔁 दोबारा सुनिए</button>
     </section>
+
+    <div class="notice" id="notice" hidden></div>
 
     <section id="card" class="card-slot"></section>
 
@@ -43,25 +47,25 @@
       <button class="mic" id="mic" aria-label="बोलने के लिए दबाइए">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg>
       </button>
-      <p class="mic-label" id="micLabel">शुरू करने के लिए दबाइए</p>
+      <p class="mic-label" id="micLabel" data-ui="micStart">शुरू करने के लिए दबाइए</p>
     </div>
 
     <p class="warn" id="warn" hidden></p>
 
     <details class="typing" id="typing">
-      <summary>⌨️ बिना माइक के आज़माएँ · Try without a mic</summary>
+      <summary>⌨️ <span data-ui="typing">बिना माइक के आज़माएँ</span> <span class="en">· Try without a mic</span></summary>
       <form id="typeForm" autocomplete="off">
         <input id="typeInput" placeholder="जैसे: मेरा पैसा नहीं आया" aria-label="Type what the worker would say">
-        <button type="submit">भेजें</button>
+        <button type="submit" data-ui="send">भेजें</button>
       </form>
-      <p class="hint">Sample phrases go through the same understanding as speech:</p>
+      <p class="hint">Sample phrases go through the same understanding as speech. Wispr Flow dictation works in this box too.</p>
       <div class="chips" id="chips"></div>
     </details>
 
     <footer class="foot">
-      <button class="link-btn" id="restart">↺ नई बातचीत</button>
+      <button class="link-btn" id="restart" data-ui="restart">↺ नई बातचीत</button>
       <span class="mode" id="mode"></span>
-      <a href="office.html" target="_blank" rel="noopener">ब्लॉक कार्यालय →</a>
+      <a href="office.html" target="_blank" rel="noopener" data-ui="office">ब्लॉक कार्यालय →</a>
     </footer>
   </main>
 

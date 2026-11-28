@@ -2,11 +2,13 @@
 
 import { createStore } from './store.js';
 import { complaintLetter, KIND_LABEL, formatDate } from './complaint.js';
+import { LANGS } from './langs/index.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rupees = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : '—');
 const DAY = 24 * 60 * 60 * 1000;
+const langBadge = (c) => (c.lang && c.lang !== 'hi' ? ` <span class="badge lang" lang="${c.lang}">${esc(LANGS[c.lang]?.label || c.lang)}</span>` : '');
 
 const store = await createStore();
 let list = [];
@@ -49,7 +51,7 @@ function renderRows() {
     return `<tr data-id="${c.id}" class="${selected === c.id ? 'sel' : ''} ${c.status === 'PAID' ? 'closed' : ''}">
       <td class="mono">${c.id}${isNew ? ' <span class="badge new">नई</span>' : ''}</td>
       <td><b>${esc(c.name.hi)}</b><div class="en">${esc(c.village?.hi || '—')}</div></td>
-      <td>${esc(KIND_LABEL[c.kind]?.hi || c.kind)}${c.verified ? '' : ' <span class="badge warn">जाँच बाकी</span>'}</td>
+      <td>${esc(KIND_LABEL[c.kind]?.hi || c.kind)}${c.verified ? '' : ' <span class="badge warn">जाँच बाकी</span>'}${langBadge(c)}</td>
       <td>${rupees(c.amount)}</td>
       <td><span class="days ${d > 15 ? 'late' : ''}">${d} दिन</span></td>
       <td>${c.status === 'PAID' ? '<span class="badge good">भुगतान हुआ</span>' : '<span class="badge">खुली</span>'}</td>
@@ -69,12 +71,12 @@ function renderDetail() {
       <div><span class="mono big">#${c.id}</span> · ${esc(c.name.hi)} <span class="en">${esc(c.name.en)}</span></div>
       <div class="muted">दर्ज: ${formatDate(c.createdAt)} · ${c.jobCard ? esc(c.jobCard) : 'जॉब कार्ड नहीं मिला'}</div>
     </div>
-    <blockquote class="quote">"${esc(c.quote)}"<div class="en">Her own words, as spoken</div></blockquote>
+    <blockquote class="quote" lang="${esc(c.lang || 'hi')}">"${esc(c.quote)}"<div class="en">The worker's own words, as spoken${c.lang && c.lang !== 'hi' ? ` in ${esc(LANGS[c.lang]?.english || c.lang)}` : ''}</div></blockquote>
     <pre class="letter">${esc(complaintLetter(c))}</pre>
     ${c.replies.length ? `<div class="replies"><b>भेजे गए जवाब</b>${c.replies.map((r) => `<div class="reply">💬 ${esc(r.text)}</div>`).join('')}</div>` : ''}
     ${c.status === 'OPEN' ? `
       <form class="reply-form" id="replyForm">
-        <label for="replyText">कामगार को जवाब (उसके फ़ोन पर बोलकर सुनाया जाएगा)<span class="en">Reply to the worker, read aloud on her phone</span></label>
+        <label for="replyText">कामगार को जवाब (फ़ोन पर बोलकर सुनाया जाएगा)<span class="en">Reply to the worker, read aloud on their phone. Write in Hindi, Bengali or English: it is read in that language's voice.</span></label>
         <textarea id="replyText" rows="2" placeholder="जैसे: आपका भुगतान शुक्रवार तक आ जाएगा।"></textarea>
         <div class="row">
           <button class="btn ghost" type="submit">💬 जवाब भेजें</button>

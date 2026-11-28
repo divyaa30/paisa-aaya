@@ -8,6 +8,10 @@ paid, stopped or are still pending (and why), and turns her spoken words into a 
 to the block office, with a complaint number she can quote. When the office marks it paid, her phone says:
 *"Kamla Devi, aapka paisa aa gaya."*
 
+It speaks **Hindi, Bengali (বাংলা) and English**. The worker taps her language, or just starts talking:
+the first thing she says picks the language. The block office still gets a formal Hindi letter,
+with her own words quoted in the language she spoke.
+
 Theme: **Livelihoods and small business**, Build for Bharat (Scaler × Wispr Flow), Round 2.
 
 ## Run it
@@ -33,6 +37,12 @@ Without Docker: `python server.py` (Python 3.9+, standard library only).
 | `मेरा पैसा नहीं आया` → `फूलमती` → `रामपुर` | Rejected: explains that Aadhaar isn't linked and what to do |
 | `विमला, बरवाडीह` | No such worker: asks again, then offers an unverified complaint |
 | Mumble twice | Switches to yes/no questions; after three tries, promises a call back |
+| `पैसा नहीं आया` → `रामू, रामपुर` → `हाँ` → `हाँ, पैसा नहीं मिला, शिकायत करो` | A male worker (told apart by his father's name). "Yes, money didn't come, file it" is understood as yes |
+| `मेरी शिकायत 4721 का क्या हुआ?` | Reads out the complaint's status and the office's last reply |
+| Tap **বাংলা**, then `ছয় দিন পুকুরে কাজ করেছি, টাকা আসেনি` → `কমলা দেবী, বরওয়াডিহ` → `রমেশ` → `হ্যাঁ` → `হ্যাঁ` | The same flow in Bengali, with Bengali digits. The office sees a বাংলা badge |
+| `my wages have not come` → `Phoolmati, Rampur` → `yes` | Switches to English by itself, from the first sentence |
+
+Close and reopen the worker page after filing: it remembers the complaint and offers to read its status.
 
 Then open the office page: the new complaint opens by itself. Send a reply or press **भुगतान हो गया**
 (paid), and the worker's screen speaks it.
@@ -55,9 +65,9 @@ voice in ──► understanding ──► conversation ──► voice out + ca
 | File | Job |
 |---|---|
 | `src/conversation.js` | The whole dialogue as a state machine. No screen or mic code, so it can run behind a phone line too |
-| `src/nlu.js` | Turns Devanagari and Roman text into one form, matches dialect words, names and villages with small spelling errors allowed |
-| `src/lines.js` | Every line the app speaks, in Hindi with English captions |
-| `src/voice.js` | Speaking (Hindi voice at 0.9 speed) and listening; each input is a swappable "ear" |
+| `src/nlu.js` | Turns Devanagari, Bengali and Roman text into one form, matches dialect words, names and villages with small spelling errors allowed. Reads yes/no in the light of the question asked |
+| `src/langs/` | One file per language (`hi.js`, `bn.js`, `en.js`): every spoken line, screen label, sample phrase and word list. `index.js` picks the language from what was said |
+| `src/voice.js` | Speaking (one voice per language, 0.9 speed) and listening; each input is a swappable "ear" |
 | `src/store.js` | Complaints: through `server.py` when it runs, or in the browser when it doesn't |
 | `src/complaint.js` | Builds the formal Hindi complaint letter |
 | `src/data.js` | Test job cards (made up; see below) |
@@ -70,6 +80,9 @@ voice in ──► understanding ──► conversation ──► voice out + ca
   hasn't been tested with real workers yet.
 - **Understanding uses rules, not an AI model**, so it runs with no keys and no cost. It covers the demo's
   phrases and common dialect words, not every way of speaking.
+- **Bengali lines were written for the prototype** and need a review by a native speaker.
+- **Voices depend on the device.** Desktop Chrome on Mac and Windows has Hindi and Bengali voices; if a
+  phone lacks one, the line is still shown on screen.
 - **The app never asks for Aadhaar, OTP or PIN.**
 
 ## Next: the finale
@@ -79,5 +92,7 @@ The code is split so each of these is an addition, not a rewrite:
 - **Keypad phones:** a missed call or voice call runs the same `conversation.js` behind a phone line (IVR).
 - **Live records:** a new data source replaces `data.js`; nothing else changes.
 - **Better ears:** Wispr Flow's speech API or Bhashini as another "ear" in `voice.js`.
-- **More languages:** another `lines` file plus dialect word lists.
+- **More languages:** copy `src/langs/hi.js`, translate it, add it to `src/langs/index.js`. Names in
+  Gujarati, Odia, Punjabi and South Indian scripts already match through transliteration. Languages with
+  no browser voice (Santali, Ho, Kurukh) need Bhashini as the ear and voice.
 - **Real delivery:** SMS receipt and a callback when the status changes.

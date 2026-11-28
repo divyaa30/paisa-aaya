@@ -53,7 +53,7 @@ def save(items):
 
 # Only these fields come from the browser; id, status and times are set here.
 DRAFT_FIELDS = {
-    "verified", "kind", "workerId", "name", "husband", "village", "jobCard", "worksite",
+    "verified", "kind", "lang", "workerId", "gender", "name", "relative", "husband", "village", "jobCard", "worksite",
     "days", "recordDays", "amount", "overdueDays", "reason", "quote",
 }
 

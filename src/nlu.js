@@ -1,14 +1,17 @@
 // Understanding what the worker said, with simple rules, no AI model and no keys.
 // Speech recognition gives Devanagari; typing or Hinglish dictation gives Roman
 // letters. Everything is turned into a rough Roman "skeleton" before matching,
-// so "कमला", "Kamla" and "Kamala" all look the same.
+// so "कमला", "Kamla" and "Kamala" all look the same. Bengali and other Indic
+// scripts are first shifted onto Devanagari, so "কমলা" matches too.
+
+import { ALL_WORDS } from './langs/index.js';
 
 // ---------- Devanagari to rough Roman ----------
 const CONSONANTS = {
   क: 'k', ख: 'kh', ग: 'g', घ: 'gh', ङ: 'n', च: 'ch', छ: 'chh', ज: 'j', झ: 'jh', ञ: 'n',
   ट: 't', ठ: 'th', ड: 'd', ढ: 'dh', ण: 'n', त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n',
   प: 'p', फ: 'ph', ब: 'b', भ: 'bh', म: 'm', य: 'y', र: 'r', ल: 'l', व: 'v', श: 'sh',
-  ष: 'sh', स: 's', ह: 'h', क़: 'k', ख़: 'kh', ग़: 'g', ज़: 'z', ड़: 'r', ढ़: 'rh', फ़: 'f',
+  ष: 'sh', स: 's', ह: 'h', क़: 'k', ख़: 'kh', ग़: 'g', ज़: 'z', ड़: 'r', ढ़: 'rh', फ़: 'f', य़: 'y',
 };
 const VOWELS = {
   अ: 'a', आ: 'aa', इ: 'i', ई: 'ee', उ: 'u', ऊ: 'oo', ए: 'e', ऐ: 'ai', ओ: 'o', औ: 'au', ऋ: 'ri',
@@ -20,8 +23,23 @@ const VIRAMA = '्';
 const NUKTA = '़';
 const NASAL = new Set(['ं', 'ँ']);
 
+// Unicode lays out Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada and
+// Malayalam in the same order as Devanagari, one block of 128 after another,
+// so shifting a letter back to the Devanagari block gives its rough equivalent.
+const INDIC_SPECIAL = { 'ৎ': 'त्' }; // Bengali khanda ta
+export function toDevanagari(input) {
+  let out = '';
+  for (const ch of String(input).normalize('NFC')) {
+    if (INDIC_SPECIAL[ch]) { out += INDIC_SPECIAL[ch]; continue; }
+    const c = ch.codePointAt(0);
+    if (c >= 0x0980 && c <= 0x0d7f && c !== 0x0964 && c !== 0x0965) out += String.fromCodePoint(0x0900 + (c % 0x80));
+    else out += ch;
+  }
+  return out.normalize('NFC');
+}
+
 export function devToRoman(input) {
-  const s = input.normalize('NFC');
+  const s = toDevanagari(input);
   let out = '';
   for (let i = 0; i < s.length; i++) {
     let ch = s[i];
@@ -55,6 +73,7 @@ export function normalize(text) {
 export function skeleton(word) {
   return normalize(word)
     .replace(/\s/g, '')
+    .replace(/oy(?=a)/g, 'v') // Bengali writes the "w" sound as ওয়া: বরওয়াডিহ = Barwadih
     .replace(/chh/g, 'c').replace(/ch/g, 'c')
     .replace(/sh/g, 's').replace(/ph/g, 'f').replace(/w/g, 'v').replace(/z/g, 'j')
     .replace(/q/g, 'k').replace(/x/g, 'ks')
@@ -103,64 +122,108 @@ export function anyTokenMatches(text, candidates) {
   return tokens(text).some((t) => wordMatches(t, candidates));
 }
 
-// ---------- Word lists (dialects included) ----------
+// ---------- Word lists (all languages merged, see langs/) ----------
+const norm = (list) => list.map((w) => normalize(w)).filter(Boolean);
+const W = Object.fromEntries(Object.entries(ALL_WORDS).filter(([k]) => k !== 'numbers').map(([k, v]) => [k, norm(v)]));
+
+const NUMBER_WORDS = {};
+for (const [n, forms] of Object.entries(ALL_WORDS.numbers)) {
+  for (const f of norm(forms)) NUMBER_WORDS[f] = Number(n);
+}
+// Devanagari number words also come out of devToRoman with a trailing inherent
+// vowel ("छह" -> "chhaha"); speech engines and typists drop it, so allow both.
+for (const [f, n] of Object.entries(NUMBER_WORDS)) {
+  if (f.endsWith('a') && f.length > 2 && NUMBER_WORDS[f.slice(0, -1)] === undefined) NUMBER_WORDS[f.slice(0, -1)] = n;
+}
+
 const has = (text, list) => {
   const n = ` ${normalize(text)} `;
-  return list.some((w) => n.includes(` ${normalize(w)} `));
+  return list.some((w) => n.includes(` ${w} `));
 };
 
-const WAGE_WORDS = ['paisa', 'paise', 'payment', 'pement', 'majdoori', 'mazdoori', 'majoori', 'majuri',
-  'pagar', 'talab', 'wages', 'wage', 'salary', 'mehnatana', 'paisaa', 'पैसा', 'पैसे', 'पेमेंट',
-  'मज़दूरी', 'मजदूरी', 'मजूरी', 'पगार', 'भुगतान', 'bhugtan', 'rupaye', 'रुपये', 'रुपया'];
-const NOT_RECEIVED = ['nahi aaya', 'nahin aaya', 'nahi aya', 'nai aaya', 'na aail', 'na ail', 'koni aayo',
-  'nahi mila', 'nahin mila', 'nahi aayi', 'नहीं आया', 'नही आया', 'ना आइल', 'कोनी आयो', 'नहीं मिला',
-  'not received', 'not come', 'नहीं आई', 'ruka', 'ruka hai', 'रुका', 'atka', 'अटका'];
-const YES = ['haan', 'han', 'ha', 'haa', 'ji', 'ji haan', 'sahi', 'theek', 'thik', 'yes', 'ok', 'okay',
-  'bilkul', 'हाँ', 'हां', 'हा', 'जी', 'सही', 'ठीक', 'बिल्कुल', 'कीजिए', 'karo', 'kar do', 'करो', 'कर दो'];
-const NO = ['na', 'nahi', 'nahin', 'nai', 'galat', 'no', 'mat', 'ना', 'नहीं', 'नही', 'गलत', 'ग़लत', 'मत'];
-const REPEAT = ['dobara', 'dubara', 'phir se', 'fir se', 'repeat', 'दोबारा', 'दुबारा', 'फिर से'];
-const STOP = ['band karo', 'band kar do', 'ruko', 'stop', 'बंद करो', 'बंद कर दो', 'रुको'];
-const COMPLAINT = ['shikayat', 'shikayat darj', 'complaint', 'शिकायत'];
-
-const NUMBER_WORDS = {
-  ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, chhah: 6, chah: 6, che: 6,
-  saat: 7, sat: 7, aath: 8, ath: 8, nau: 9, das: 10, gyarah: 11, barah: 12, terah: 13, chaudah: 14, pandrah: 15,
-  // as Devanagari number words come out of devToRoman
-  eka: 1, teena: 3, chaara: 4, paancha: 5, chhaha: 6, chha: 6, saata: 7, aatha: 8, dasa: 10,
+// Takes known phrases out of the text, so their words are not read on their own.
+const without = (text, list) => {
+  let n = ` ${normalize(text)} `;
+  for (const w of list) n = n.split(` ${w} `).join(' ');
+  return n.trim();
 };
 
 // ---------- Public helpers ----------
-export function isRepeat(text) { return has(text, REPEAT); }
-export function isStop(text) { return has(text, STOP); }
+export function isRepeat(text) { return has(text, W.repeat); }
+export function isStop(text) { return has(text, W.stop); }
 
-export function yesNo(text) {
-  const n = normalize(text);
+// Yes or no, read in the light of what was asked:
+//  - 'action'      "Shall I file a complaint?"  "हाँ, पैसा नहीं मिला, शिकायत करो" is a yes:
+//                  "नहीं मिला" describes the problem, it doesn't refuse.
+//  - 'received'    "Did you get the money?"     "नहीं मिला" is a no.
+//  - 'notReceived' "Have your wages not come?"  "हाँ, नहीं आया" is a yes.
+//  - otherwise     a "no" word wins: "ji nahi" and "theek nahi" both mean no.
+export function yesNo(text, { kind } = {}) {
+  let n = normalize(text);
   if (!n) return null;
-  // A "no" word wins: "ji nahi" and "theek nahi" both mean no.
-  if (has(text, NO)) return 'no';
-  if (has(text, YES)) return 'yes';
+  if (kind === 'received' && has(n, W.notReceived)) return 'no';
+  if (kind === 'notReceived' && has(n, W.notReceived)) return 'yes';
+  if (kind === 'action') {
+    if (has(n, W.refuse)) return 'no';
+    n = without(n, W.notReceived);
+    if (has(n, W.doIt) && !has(n, W.no)) return 'yes';
+    if (has(n, W.complaint) && !has(n, W.no)) return 'yes';
+  }
+  if (has(n, W.refuse)) return 'no';
+  if (has(n, W.no)) return 'no';
+  if (has(n, W.yes) || has(n, W.doIt)) return 'yes';
   return null;
 }
 
-export function mentionsWages(text) { return has(text, WAGE_WORDS); }
-export function saysNotReceived(text) { return has(text, NOT_RECEIVED); }
-export function asksComplaint(text) { return has(text, COMPLAINT); }
+export function mentionsWages(text) { return has(text, W.wage); }
+export function saysNotReceived(text) { return has(text, W.notReceived); }
+export function asksComplaint(text) { return has(text, W.complaint); }
+export function asksStatus(text) { return has(text, W.status); }
+
+const TENS = new Set([20, 30, 40, 50, 60, 70, 80, 90]);
+
+// Number at position i, with English "twenty two" read as one number.
+function numberAt(t, i) {
+  const a = /^\d+$/.test(t[i]) ? Number(t[i]) : NUMBER_WORDS[t[i]];
+  if (a === undefined) return null;
+  const b = NUMBER_WORDS[t[i + 1]];
+  if (TENS.has(a) && b > 0 && b < 10) return { n: a + b, len: 2 };
+  return { n: a, len: 1 };
+}
+
+const isDay = (w) => /^(din|day)/.test(w) || W.day.includes(w);
+const isWeek = (w) => W.week.includes(w);
 
 export function parseDays(text) {
   const t = tokens(text);
   for (let i = 0; i < t.length; i++) {
-    const next = t[i + 1] || '';
-    const isDayWord = /^din|^dina|^day/.test(next);
-    const n = /^\d+$/.test(t[i]) ? Number(t[i]) : NUMBER_WORDS[t[i]];
-    if (n && isDayWord) return n;
+    const num = numberAt(t, i);
+    if (!num || !num.n) continue;
+    const next = t[i + num.len] || '';
+    if (isDay(next)) return num.n;
+    if (isWeek(next)) return num.n * 7;
   }
   return null;
 }
 
 export function parseNumber(text) {
-  for (const t of tokens(text)) {
-    if (/^\d+$/.test(t)) return Number(t);
-    if (NUMBER_WORDS[t]) return NUMBER_WORDS[t];
+  const t = tokens(text);
+  for (let i = 0; i < t.length; i++) {
+    const num = numberAt(t, i);
+    if (num) return isWeek(t[i + num.len] || '') ? num.n * 7 : num.n;
+  }
+  return null;
+}
+
+// A complaint number: "4721", or said digit by digit ("चार सात दो एक", "4 7 2 1").
+export function parseComplaintNumber(text) {
+  const t = tokens(text);
+  const whole = t.find((x) => /^\d{4,6}$/.test(x));
+  if (whole) return Number(whole);
+  let run = '';
+  for (const x of t) {
+    const d = /^\d$/.test(x) ? Number(x) : NUMBER_WORDS[x];
+    if (d !== undefined && d >= 0 && d <= 9) { run += d; if (run.length >= 4) return Number(run); } else run = '';
   }
   return null;
 }

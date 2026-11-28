@@ -1,6 +1,7 @@
 // Turns a filed complaint into a formal Hindi letter for the block office.
 
 import { BLOCK_OFFICE } from './data.js';
+import { LANGS } from './langs/index.js';
 
 const rupees = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : '—');
 
@@ -15,6 +16,15 @@ export function formatDate(ts) {
   return new Date(ts).toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+// "पत्नी रमेश", "पुत्र किशन": who the worker is, as written on the job card.
+// Older complaints stored `husband` instead of `relative`.
+export function relativeText(c) {
+  const r = c.relative || (c.husband ? { ...c.husband, rel: 'husband' } : null);
+  if (!r) return null;
+  if (r.rel === 'father') return `${c.gender === 'm' ? 'पुत्र' : 'पुत्री'} ${r.hi}`;
+  return `पत्नी ${r.hi}`;
+}
+
 export function complaintLetter(c) {
   const lines = [];
   lines.push('सेवा में,');
@@ -25,7 +35,7 @@ export function complaintLetter(c) {
   lines.push('महोदय/महोदया,');
 
   const details = [
-    c.husband ? `पत्नी ${c.husband.hi}` : null,
+    relativeText(c),
     c.village ? `गाँव ${c.village.hi}` : null,
     c.jobCard ? `जॉब कार्ड संख्या ${c.jobCard}` : 'जॉब कार्ड रिकॉर्ड में नहीं मिला',
   ].filter(Boolean).join(', ');
@@ -45,7 +55,8 @@ export function complaintLetter(c) {
   lines.push(body);
   lines.push('');
   if (c.quote) {
-    lines.push('मेरे अपने शब्दों में:');
+    const spoken = c.lang && c.lang !== 'hi' ? ` (${LANGS[c.lang]?.label || c.lang} में बोले गए)` : '';
+    lines.push(`मेरे अपने शब्दों में${spoken}:`);
     lines.push(`"${c.quote}"`);
     lines.push('');
   }

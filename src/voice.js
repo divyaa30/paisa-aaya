@@ -5,34 +5,41 @@
 // conversation code.
 
 // ---------- speaking ----------
-let hindiVoice = null;
+// One voice per language, picked from what this device has: a Google voice
+// if there is one, otherwise any voice for that language.
+const SPEECH = { hi: 'hi-IN', bn: 'bn-IN', en: 'en-IN' };
+const chosen = {};
 
-function pickVoice() {
+function pickVoices() {
   const voices = window.speechSynthesis?.getVoices() || [];
-  hindiVoice = voices.find((v) => v.lang === 'hi-IN' && /google/i.test(v.name))
-    || voices.find((v) => v.lang?.toLowerCase().startsWith('hi'))
-    || null;
-  return hindiVoice;
+  for (const [code, bcp] of Object.entries(SPEECH)) {
+    const base = bcp.slice(0, 2);
+    chosen[code] = voices.find((v) => v.lang === bcp && /google/i.test(v.name))
+      || voices.find((v) => v.lang === bcp)
+      || voices.find((v) => v.lang?.replace('_', '-').toLowerCase().startsWith(base))
+      || null;
+  }
+  return chosen;
 }
 
 export function voicesReady() {
   return new Promise((resolve) => {
     if (!window.speechSynthesis) return resolve(null);
-    if (pickVoice()) return resolve(hindiVoice);
-    window.speechSynthesis.addEventListener('voiceschanged', () => resolve(pickVoice()), { once: true });
-    setTimeout(() => resolve(pickVoice()), 1500);
+    if (Object.values(pickVoices()).some(Boolean)) return resolve(chosen);
+    window.speechSynthesis.addEventListener('voiceschanged', () => resolve(pickVoices()), { once: true });
+    setTimeout(() => resolve(pickVoices()), 1500);
   });
 }
 
-export function hasHindiVoice() { return !!hindiVoice; }
+export function hasVoice(code = 'hi') { return !!chosen[code]; }
 
-export function speak(text, { rate = 0.9 } = {}) {
+export function speak(text, { rate = 0.9, lang = 'hi' } = {}) {
   return new Promise((resolve) => {
-    if (!window.speechSynthesis) return resolve();
+    if (!window.speechSynthesis || !text) return resolve();
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'hi-IN';
-    if (hindiVoice) u.voice = hindiVoice;
+    u.lang = SPEECH[lang] || lang;
+    if (chosen[lang]) u.voice = chosen[lang];
     u.rate = rate;
     // Long lines can stall in some browsers; never wait forever.
     const guard = setTimeout(resolve, 2000 + text.length * 120);
@@ -42,20 +49,27 @@ export function speak(text, { rate = 0.9 } = {}) {
   });
 }
 
+// A line may come in parts, each in its own language (an office reply typed in
+// Hindi inside a Bengali sentence). Speaks them one after another.
+export async function speakLine(line, lang) {
+  for (const part of line.parts || [{ text: line.text, lang }]) await speak(part.text, { lang: part.lang || lang });
+}
+
 export function stopSpeaking() { window.speechSynthesis?.cancel(); }
 
 // ---------- listening: browser speech recognition ----------
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-export function createBrowserEar({ lang = 'hi-IN' } = {}) {
+export function createBrowserEar({ lang = 'hi' } = {}) {
   let rec = null;
   return {
     name: 'browser',
     available: !!Recognition && window.isSecureContext,
+    lang,
     listen() {
       return new Promise((resolve, reject) => {
         rec = new Recognition();
-        rec.lang = lang;
+        rec.lang = SPEECH[this.lang] || this.lang;
         rec.interimResults = false;
         rec.maxAlternatives = 1;
         rec.continuous = false; // stops by itself after a short silence
