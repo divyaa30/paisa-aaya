@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "पैसा आया? · Paisa Aaya",
+  "short_name": "पैसा आया?",
+  "description": "Ask by voice whether your wages were paid, and file a complaint to the block office. Hindi, Bengali and English.",
+  "lang": "hi",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f2",
+  "theme_color": "#1f7a4d",
+  "categories": ["government", "finance", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/icons/screen-status.png", "sizes": "828x1792", "type": "image/png", "form_factor": "narrow", "label": "Wage status, read out in Hindi" },
+    { "src": "/icons/screen-receipt.png", "sizes": "828x1792", "type": "image/png", "form_factor": "narrow", "label": "Complaint filed, with a number to quote" },
+    { "src": "/icons/screen-office.png", "sizes": "2560x1440", "type": "image/png", "form_factor": "wide", "label": "The block office sees every spoken complaint" }
+  ],
+  "shortcuts": [
+    { "name": "ब्लॉक कार्यालय · Block office", "url": "/office.html", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

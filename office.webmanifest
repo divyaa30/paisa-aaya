@@ -1,0 +1,21 @@
+{
+  "id": "/office.html",
+  "name": "ब्लॉक कार्यालय · Paisa Aaya",
+  "short_name": "Paisa Aaya Office",
+  "description": "Block office dashboard for spoken wage complaints: read, reply and mark paid.",
+  "lang": "hi",
+  "start_url": "/office.html?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#1f7a4d",
+  "categories": ["government", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/icons/screen-office.png", "sizes": "2560x1440", "type": "image/png", "form_factor": "wide", "label": "Spoken complaints, oldest waits first" }
+  ]
+}

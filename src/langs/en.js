@@ -80,6 +80,8 @@ const ui = {
   send: 'Send',
   restart: '↺ New conversation',
   office: 'Block office →',
+  install: '⬇ Install',
+  installIos: 'In Safari, tap Share ⬆️, then choose "Add to Home Screen".',
   jobCard: 'Job card',
   name: 'Name',
   relation: REL,

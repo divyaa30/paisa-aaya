@@ -132,6 +132,8 @@ const ui = {
   send: 'পাঠান',
   restart: '↺ নতুন কথা',
   office: 'ব্লক অফিস →',
+  install: '⬇ ইনস্টল',
+  installIos: 'Safari-তে শেয়ার ⬆️ চাপুন, তারপর "Add to Home Screen" বেছে নিন।',
   jobCard: 'জব কার্ড',
   name: 'নাম',
   relation: REL,
