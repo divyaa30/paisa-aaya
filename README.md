@@ -14,6 +14,8 @@ with her own words quoted in the language she spoke.
 
 Theme: **Livelihoods and small business**, Build for Bharat (Scaler × Wispr Flow), Round 2.
 
+**Demo video (96 seconds):** https://youtu.be/fSxhyVqqxAI
+
 ## Try it live
 
 - Worker app: **https://paisa-aaya.onrender.com**
