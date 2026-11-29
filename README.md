@@ -14,6 +14,14 @@ with her own words quoted in the language she spoke.
 
 Theme: **Livelihoods and small business**, Build for Bharat (Scaler × Wispr Flow), Round 2.
 
+## Try it live
+
+- Worker app: **https://paisa-aaya.onrender.com**
+- Block office: **https://paisa-aaya.onrender.com/office.html**
+
+Open both side by side in Chrome. It runs on a free plan: after a quiet spell the first visit can take
+about a minute to wake up, and test complaints are cleared when it restarts.
+
 ## Run it
 
 ```bash
