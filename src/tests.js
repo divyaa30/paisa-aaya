@@ -115,6 +115,8 @@ r = await talk(['मेरा पैसा नहीं आया', 'फूल�
 check('Phoolmati: asks village when only name given', r.said.some((s) => s.includes('आपका गाँव बताइए')));
 check('Phoolmati: rejection reason spoken', r.said.some((s) => s.includes('आधार बैंक खाते से जुड़ा नहीं')));
 check('Phoolmati: complaint filed', r.filed?.kind === 'REJECTED');
+check('Phoolmati: told the office re-sends after the bank link', last(r).includes('दोबारा भेज सकेगा'));
+check('Phoolmati: letter asks the office to re-send', complaintLetter(r.filed).includes('सक्रिय होते ही भुगतान दोबारा भेजें'));
 
 r = await talk(['पैसा नहीं आया', 'विमला, बरवाडीह', 'विमला', 'विमला, बरवाडीह', 'हाँ']);
 check('Unknown name: "naam nahi mila" first', r.said.some((s) => s.includes('नाम नहीं मिला')));

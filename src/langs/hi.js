@@ -42,7 +42,10 @@ const lines = {
     en: `Your ${rupees(w.amount)} rupee payment has been stuck for ${w.pendingDays} days. Shall I file a complaint?`,
   }),
   askComplaint: () => ({ text: 'क्या शिकायत दर्ज करूँ?', en: 'Shall I file a complaint?' }),
-  filed: (id) => ({
+  filed: (id, kind) => (kind === 'REJECTED' ? {
+    text: `शिकायत ब्लॉक कार्यालय को भेज दी गई। आपका शिकायत नंबर ${spaced(id)} है। बैंक में आधार जुड़वाने के कुछ दिन बाद ब्लॉक कार्यालय पैसा दोबारा भेज सकेगा। स्थिति जानने के लिए अपना शिकायत नंबर बोलिए।`,
+    en: `The complaint was sent to the block office. Your complaint number is ${spaced(id)}. A few days after you get Aadhaar linked at the bank, the block office can send the money again. Say your complaint number to hear the status.`,
+  } : {
     text: `शिकायत ब्लॉक कार्यालय को भेज दी गई। आपका शिकायत नंबर ${spaced(id)} है। पैसा आने पर हम आपको बताएँगे।`,
     en: `The complaint was sent to the block office. Your complaint number is ${spaced(id)}. We will tell you when the money comes.`,
   }),

@@ -387,6 +387,6 @@ export class Conversation {
     this.state = 'FILED';
     this.step(STEP.COMPLAINT);
     this.card({ type: 'complaint', complaint });
-    this.say(this.L.filed(complaint.id), { listen: false });
+    this.say(this.L.filed(complaint.id, complaint.kind), { listen: false });
   }
 }

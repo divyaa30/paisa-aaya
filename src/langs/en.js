@@ -22,8 +22,10 @@ const lines = {
   }),
   pending: (w) => ({ text: `Your ${rupees(w.amount)} rupee payment has been stuck for ${w.pendingDays} days. Shall I file a complaint?` }),
   askComplaint: () => ({ text: 'Shall I file a complaint?' }),
-  filed: (id) => ({
-    text: `The complaint was sent to the block office. Your complaint number is ${spaced(id)}. We will tell you when the money comes.`,
+  filed: (id, kind) => ({
+    text: kind === 'REJECTED'
+      ? `The complaint was sent to the block office. Your complaint number is ${spaced(id)}. A few days after you get Aadhaar linked at the bank, the block office can send the money again. Say your complaint number to hear the status.`
+      : `The complaint was sent to the block office. Your complaint number is ${spaced(id)}. We will tell you when the money comes.`,
   }),
   moneyCame: (name) => ({ text: `${name.en}, your money has arrived.` }),
   officeReply: (text, textLang) => ({

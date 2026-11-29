@@ -46,7 +46,7 @@ export function complaintLetter(c) {
   else body += 'मैंने योजना के अंतर्गत काम किया। ';
 
   if (c.kind === 'PENDING') body += `इसकी मज़दूरी ${rupees(c.amount)} ${c.overdueDays} दिन से नहीं मिली है।`;
-  if (c.kind === 'REJECTED') body += `इसका ${rupees(c.amount)} का भुगतान अस्वीकृत हुआ है, कारण: ${c.reason?.hi || 'अज्ञात'}।`;
+  if (c.kind === 'REJECTED') body += `इसका ${rupees(c.amount)} का भुगतान अस्वीकृत हुआ है, कारण: ${c.reason?.hi || 'अज्ञात'}। कृपया बैंक खाते से आधार लिंक की स्थिति जाँचें और सक्रिय होते ही भुगतान दोबारा भेजें।`;
   if (c.kind === 'PAID_NOT_RECEIVED') body += `रिकॉर्ड के अनुसार ${rupees(c.amount)} भेजा गया है, पर यह पैसा मेरे खाते में नहीं आया।`;
   if (c.kind === 'UNVERIFIED') body += 'मेरी मज़दूरी का भुगतान नहीं हुआ है। कृपया मेरे जॉब कार्ड की जाँच भी करें।';
   if (c.recordDays && c.days && c.recordDays !== c.days) {
