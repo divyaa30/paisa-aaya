@@ -52,7 +52,8 @@ Without Docker: `python server.py` (Python 3.9+, standard library only).
 ### Environment variables and API keys
 
 **No API keys or secrets are used.** Speech recognition and the spoken voice run in the browser.
-Two optional settings, both with working defaults:
+The app starts without a `.env` file. Two optional settings, both with working defaults
+(also listed in [`.env.example`](.env.example)):
 
 | Variable | Default | What it does |
 |---|---|---|
