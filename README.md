@@ -47,6 +47,16 @@ No keys, accounts or setup are needed.
 
 Without Docker: `python server.py` (Python 3.9+, standard library only).
 
+### Environment variables and API keys
+
+**No API keys or secrets are used.** Speech recognition and the spoken voice run in the browser.
+Two optional settings, both with working defaults:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `PORT` | `8080` | Port the server listens on |
+| `DATA_DIR` | `./data` (in Docker: `/app/data`, kept in a named volume) | Folder where complaints are saved |
+
 **Use Chrome** for speech recognition. In any browser you can type instead: open
 *"Try without a mic"* and use the sample phrases, which go through the same understanding as speech.
 
