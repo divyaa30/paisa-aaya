@@ -3,6 +3,12 @@
 import { createStore } from './store.js';
 import { complaintLetter, KIND_LABEL, formatDate } from './complaint.js';
 import { LANGS } from './langs/index.js';
+import { setupPwa } from './pwa.js';
+
+setupPwa({
+  button: document.getElementById('install'),
+  labels: () => ({ install: '⬇ ऐप इंस्टॉल करें', installIos: 'Safari में शेयर ⬆️ दबाइए, फिर "Add to Home Screen" चुनिए।' }),
+});
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

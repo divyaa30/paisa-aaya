@@ -5,6 +5,7 @@ import { VOICE_WORKERS, lastDigits } from './data.js';
 import { complaintLetter } from './complaint.js';
 import { createStore, changesFor, addToMemory, rememberedIds } from './store.js';
 import { LANGS, LANG_ORDER, DEFAULT_LANG, pick, voiceFor } from './langs/index.js';
+import { setupPwa } from './pwa.js';
 import { speakLine, stopSpeaking, voicesReady, hasVoice, createBrowserEar } from './voice.js';
 
 const $ = (id) => document.getElementById(id);
@@ -196,6 +197,7 @@ function applyUi() {
     setMic('idle', conv.state === 'ENDED' ? u.micNew : u.micTap);
   }
   renderLangs();
+  pwa?.refresh();
   renderChips();
   renderNotice();
 }
@@ -354,6 +356,7 @@ function checkVoices() {
   }
 }
 
+const pwa = setupPwa({ button: $('install'), labels: () => ui() });
 applyUi();
 voicesReady().then(checkVoices);
 

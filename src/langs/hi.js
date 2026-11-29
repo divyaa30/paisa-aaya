@@ -132,6 +132,8 @@ const ui = {
   send: 'भेजें',
   restart: '↺ नई बातचीत',
   office: 'ब्लॉक कार्यालय →',
+  install: '⬇ इंस्टॉल',
+  installIos: 'Safari में शेयर ⬆️ दबाइए, फिर "Add to Home Screen" चुनिए।',
   jobCard: 'जॉब कार्ड',
   name: 'नाम',
   relation: REL,

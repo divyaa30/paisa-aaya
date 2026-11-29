@@ -22,6 +22,20 @@ Theme: **Livelihoods and small business**, Build for Bharat (Scaler × Wispr Flo
 Open both side by side in Chrome. It runs on a free plan: after a quiet spell the first visit can take
 about a minute to wake up, and test complaints are cleared when it restarts.
 
+## Install it on a phone
+
+Paisa Aaya is a Progressive Web App: no app store, no download over a slow network.
+
+- **Android (Chrome):** open the live link and tap **⬇ इंस्टॉल** at the top, or *Add to Home screen* in the menu.
+  It installs as *पैसा आया?* with its own icon and opens full screen.
+- **iPhone (Safari):** tap Share, then *Add to Home Screen*.
+- **Block office:** open `/office.html` and press **⬇ ऐप इंस्टॉल करें**: it installs as a separate app.
+
+Once opened, it also starts with **no signal**: the screens and the understanding run on the phone,
+so a worker can still check how to complain and hear the questions. A complaint made offline is saved
+on the phone only; sending it to the office when the signal returns is the next step. Complaint data
+is never cached, so the office always sees live numbers.
+
 ## Run it
 
 ```bash
@@ -80,6 +94,7 @@ voice in ──► understanding ──► conversation ──► voice out + ca
 | `src/complaint.js` | Builds the formal Hindi complaint letter |
 | `src/data.js` | Test job cards (made up; see below) |
 | `server.py` | Serves the app and stores complaints in one JSON file |
+| `manifest.webmanifest`, `office.webmanifest`, `sw.js`, `src/pwa.js`, `icons/` | Makes both screens installable apps that open offline |
 
 ### Honest limits of this prototype
 

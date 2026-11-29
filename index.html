@@ -6,6 +6,12 @@
   <meta name="theme-color" content="#1f7a4d">
   <title>पैसा आया? · Paisa Aaya</title>
   <link rel="icon" href="src/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="पैसा आया?">
   <link rel="stylesheet" href="src/styles.css">
 </head>
 <body class="worker">
@@ -18,7 +24,10 @@
           <p class="sub">Paisa Aaya · <span data-ui="sub">मज़दूरी की जानकारी और शिकायत</span></p>
         </div>
       </div>
-      <button class="chip-btn" id="captions" aria-pressed="true" title="English captions">EN</button>
+      <div class="top-actions">
+        <button class="chip-btn install-btn" id="install" type="button" hidden>⬇ इंस्टॉल</button>
+        <button class="chip-btn" id="captions" aria-pressed="true" title="English captions">EN</button>
+      </div>
     </header>
 
     <div class="langs" id="langs" role="radiogroup" aria-label="भाषा · Language"></div>

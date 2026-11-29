@@ -73,6 +73,8 @@ class Handler(SimpleHTTPRequestHandler):
         ".css": "text/css",
         ".html": "text/html; charset=utf-8",
         ".svg": "image/svg+xml",
+        ".webmanifest": "application/manifest+json",
+        ".png": "image/png",
     }
 
     def __init__(self, *args, **kwargs):

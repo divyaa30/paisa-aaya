@@ -3,8 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f7a4d">
   <title>ब्लॉक कार्यालय · Paisa Aaya</title>
   <link rel="icon" href="src/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="office.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Paisa Aaya Office">
   <link rel="stylesheet" href="src/styles.css">
 </head>
 <body class="office">
@@ -18,6 +25,7 @@
     </div>
     <div class="office-actions">
       <span class="mode" id="mode"></span>
+      <button class="btn ghost" id="install" type="button" hidden>⬇ ऐप इंस्टॉल करें</button>
       <a class="btn ghost" href="index.html" target="_blank" rel="noopener">कामगार ऐप खोलें</a>
       <button class="btn ghost" id="reset" title="Restore the sample complaints">↺ Reset demo</button>
     </div>
