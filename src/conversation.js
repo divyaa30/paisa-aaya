@@ -222,12 +222,15 @@ export class Conversation {
 
   // "मेरी शिकायत 4721 का क्या हुआ?" Returns true if it handled the request.
   checkStatus(text) {
-    const asking = nlu.asksStatus(text) || nlu.asksComplaint(text);
+    // Only a status question ("क्या हुआ", "स्थिति") may end in "not found". The
+    // word "शिकायत" alone is how many workers start a new complaint:
+    // "मुझे शिकायत करनी है, 1800 रुपये नहीं आए" must go on to file it.
+    const asking = nlu.asksStatus(text);
     const id = nlu.parseComplaintNumber(text);
     if (id) {
       const c = this.cb.onLookup?.(id);
       if (c) { this.reportComplaint(c); return true; }
-      if (!asking) return false; // "1800 रुपये नहीं आए" is an amount, not a complaint number
+      if (!asking) return false;
       this.state = 'IDENTIFY';
       this.ctx.asked = null;
       this.step(STEP.IDENTIFY);

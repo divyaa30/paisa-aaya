@@ -56,6 +56,12 @@ DRAFT_FIELDS = {
     "verified", "kind", "lang", "workerId", "gender", "name", "relative", "husband", "village", "jobCard", "worksite",
     "days", "recordDays", "amount", "overdueDays", "reason", "quote",
 }
+# Fields with a fixed set of values: anything else is refused, not stored.
+ALLOWED_VALUES = {
+    "lang": {"hi", "bn", "en", None},
+    "gender": {"f", "m", None},
+    "kind": {"PENDING", "REJECTED", "PAID_NOT_RECEIVED", "UNVERIFIED"},
+}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -119,6 +125,10 @@ class Handler(SimpleHTTPRequestHandler):
             items = load()
             if self.path == "/api/complaints":
                 draft = {k: v for k, v in body.items() if k in DRAFT_FIELDS}
+                for field, allowed in ALLOWED_VALUES.items():
+                    value = draft.get(field)
+                    if field in draft and (not isinstance(value, (str, type(None))) or value not in allowed):
+                        return self.send_json({"error": f"{field} must be one of {sorted(v for v in allowed if v)}"}, 400)
                 if not isinstance(draft.get("name"), dict):
                     return self.send_json({"error": "name is required"}, 400)
                 cid = max([FIRST_ID - 1] + [c["id"] for c in items]) + 1

@@ -3,7 +3,7 @@
 import { Conversation } from './conversation.js';
 import { VOICE_WORKERS, lastDigits } from './data.js';
 import { complaintLetter } from './complaint.js';
-import { createStore, changesFor } from './store.js';
+import { createStore, changesFor, addToMemory, rememberedIds } from './store.js';
 import { LANGS, LANG_ORDER, DEFAULT_LANG, pick, voiceFor } from './langs/index.js';
 import { speakLine, stopSpeaking, voicesReady, hasVoice, createBrowserEar } from './voice.js';
 
@@ -29,9 +29,12 @@ const cap = (key) => (lang === 'en' ? '' : ` <span class="en">${esc(EN[key].repl
 
 // ---------- complaints filed from this phone ----------
 // Kept on the phone so she still hears "paisa aa gaya" after closing the app.
-const MINE_KEY = 'paisaAaya.mine.v1';
-const mine = () => JSON.parse(localStorage.getItem(MINE_KEY) || '[]');
-const remember = (id) => localStorage.setItem(MINE_KEY, JSON.stringify([...new Set([...mine(), id])]));
+// Each entry is { id, createdAt } (see store.js); v1 kept numbers only.
+const MINE_KEY = 'paisaAaya.mine.v2';
+localStorage.removeItem('paisaAaya.mine.v1');
+const memory = () => { try { return JSON.parse(localStorage.getItem(MINE_KEY) || '[]'); } catch { return []; } };
+const remember = (c) => localStorage.setItem(MINE_KEY, JSON.stringify(addToMemory(memory(), c)));
+const mine = (list = lastList) => rememberedIds(memory(), list);
 
 const ear = createBrowserEar({ lang });
 const store = await createStore();
@@ -52,7 +55,7 @@ const conv = new Conversation({
   onCard: renderCard,
   onStep: renderStep,
   onEnd: () => setMic('idle', ui().micNew),
-  onFile: async (draft) => { const c = await store.create(draft); remember(c.id); el.notice.hidden = true; return c; },
+  onFile: async (draft) => { const c = await store.create(draft); remember(c); el.notice.hidden = true; return c; },
   onLookup: (id) => (lastList || []).find((c) => c.id === id) || null,
   myComplaints: mine,
   onLang: (code) => setLang(code, { restart: false }),
@@ -322,10 +325,13 @@ function announce(u) {
 
 store.subscribe((list) => {
   if (lastList) {
-    for (const id of mine()) {
+    // Only complaints that are still the very ones this phone filed, before and after.
+    const now = mine(list);
+    for (const id of mine(lastList).filter((x) => now.includes(x))) {
+      const onScreen = conv.complaint?.id === id && conv.complaint.createdAt === list.find((c) => c.id === id)?.createdAt;
       changesFor(id, lastList, list).forEach((u) => {
         if (u.type === 'reply') u.voice = voiceFor(u.text);
-        if (conv.complaint?.id === id) conv.notify(u);
+        if (onScreen) conv.notify(u);
         else announce(u);
       });
     }

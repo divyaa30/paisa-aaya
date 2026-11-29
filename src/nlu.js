@@ -216,10 +216,12 @@ export function parseNumber(text) {
 }
 
 // A complaint number: "4721", or said digit by digit ("चार सात दो एक", "4 7 2 1").
+// A number followed by a money word ("1800 रुपये", "2100 টাকা") is an amount, not a complaint number.
 export function parseComplaintNumber(text) {
   const t = tokens(text);
-  const whole = t.find((x) => /^\d{4,6}$/.test(x));
-  if (whole) return Number(whole);
+  const isAmount = (i) => W.wage.includes(t[i + 1]) || ['rs', 'inr', 'rupees', 'rupee'].includes(t[i + 1]);
+  const at = t.findIndex((x, i) => /^\d{4,6}$/.test(x) && !isAmount(i));
+  if (at !== -1) return Number(t[at]);
   let run = '';
   for (const x of t) {
     const d = /^\d$/.test(x) ? Number(x) : NUMBER_WORDS[x];

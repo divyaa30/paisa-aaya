@@ -117,6 +117,21 @@ export async function createStore() {
   return new LocalStore();
 }
 
+// ---------- which complaints this phone filed ----------
+// The phone remembers each complaint by its number AND the moment it was filed.
+// Numbers start again at 4721 after "Reset demo", so a number alone could
+// point at someone else's new complaint; the filing time tells them apart.
+export function addToMemory(memory, c) {
+  const rest = memory.filter((m) => m && m.id !== c.id);
+  return [...rest, { id: c.id, createdAt: c.createdAt }].slice(-20);
+}
+
+export function rememberedIds(memory, list) {
+  return (list || [])
+    .filter((c) => memory.some((m) => m && m.id === c.id && m.createdAt === c.createdAt))
+    .map((c) => c.id);
+}
+
 // Compares two lists and reports what the office changed on one complaint.
 export function changesFor(id, before, after) {
   const a = before.find((c) => c.id === id);

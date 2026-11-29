@@ -8,7 +8,9 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rupees = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : '—');
 const DAY = 24 * 60 * 60 * 1000;
-const langBadge = (c) => (c.lang && c.lang !== 'hi' ? ` <span class="badge lang" lang="${c.lang}">${esc(LANGS[c.lang]?.label || c.lang)}</span>` : '');
+// Only known languages get a badge, and every value is escaped: a complaint's
+// fields come from outside and must never be read as page code.
+const langBadge = (c) => (LANGS[c.lang] && c.lang !== 'hi' ? ` <span class="badge lang" lang="${esc(c.lang)}">${esc(LANGS[c.lang].label)}</span>` : '');
 
 const store = await createStore();
 let list = [];

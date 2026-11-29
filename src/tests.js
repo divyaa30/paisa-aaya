@@ -6,6 +6,7 @@ import { Conversation } from './conversation.js';
 import { VOICE_WORKERS } from './data.js';
 import { complaintLetter } from './complaint.js';
 import { detectLang, voiceFor } from './langs/index.js';
+import { addToMemory, rememberedIds } from './store.js';
 
 const results = [];
 const check = (name, ok, detail = '') => results.push({ name, ok: !!ok, detail });
@@ -157,6 +158,24 @@ r = await talk(['1800 रुपये नहीं आए', 'कमला बर
 check('An amount is not taken as a complaint number', r.said.some((s) => s.includes('रमेश है या सुरेश')));
 r = await talk(['what happened to complaint 4721?'], { lang: 'en', complaints: [{ ...old, status: 'PAID' }] });
 check('Status: paid complaint, in English', last(r).includes('has been paid') && r.state === 'ENDED');
+
+// Fix 1: "शिकायत" plus an amount starts a new complaint, it is not a status question.
+r = await talk(['मुझे शिकायत करनी है, 1800 रुपये नहीं आए', 'कमला बरवाडीह', 'रमेश', 'हाँ', 'हाँ'], { complaints: [old] });
+check('"शिकायत" + amount: no "complaint 1800 not found"', !r.said.some((s) => s.includes('1, 8, 0, 0')));
+check('"शिकायत" + amount: goes on to file', r.filed?.kind === 'PENDING');
+r = await talk(['मेरी शिकायत 4721 है, पैसा नहीं आया', 'कमला बरवाडीह'], { complaints: [] });
+check('"शिकायत" + unknown number, no status question: no "not found"', !r.said.some((s) => s.includes('नहीं मिला')));
+eq('Amount is not a complaint number: "4721 रुपये"', nlu.parseComplaintNumber('4721 रुपये नहीं आए'), null);
+eq('Amount is not a complaint number: Bengali "২১০০ টাকা"', nlu.parseComplaintNumber('২১০০ টাকা আসেনি'), null);
+eq('Complaint number still read: "शिकायत 4721 का क्या हुआ"', nlu.parseComplaintNumber('शिकायत 4721 का क्या हुआ'), 4721);
+
+// Fix 2: after "Reset demo" numbers start again; the phone must not claim the new 4721.
+const first = { id: 4721, createdAt: 1000 };
+let memoryNow = addToMemory([], first);
+eq('Phone remembers its own complaint', rememberedIds(memoryNow, [{ id: 4721, createdAt: 1000 }]), [4721]);
+eq('After a reset, a new 4721 (filed later) is not "mine"', rememberedIds(memoryNow, [{ id: 4721, createdAt: 5000 }]), []);
+memoryNow = addToMemory(memoryNow, { id: 4721, createdAt: 5000 });
+eq('Filing 4721 again replaces the old memory', memoryNow, [{ id: 4721, createdAt: 5000 }]);
 
 // Bengali, end to end
 r = await talk(['ছয় দিন পুকুরে কাজ করেছি, টাকা আসেনি', 'কমলা দেবী, বরওয়াডিহ', 'রমেশ', 'হ্যাঁ', 'হ্যাঁ'], { lang: 'bn' });
